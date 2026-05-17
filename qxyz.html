@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>CSF Security | Cyber Sentinel Force</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #000000;
+      font-family: 'Inter', 'Space Grotesk', sans-serif;
+      color: #eef2ff;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      line-height: 1.5;
+    }
+
+    /* Digital Grid Background */
+    .digital-grid {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        linear-gradient(rgba(255, 40, 40, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 40, 40, 0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Canvas Particles */
+    #particle-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.5;
+    }
+
+    /* Main content layer */
+    .content {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Glassmorphism + glow */
+    .glass-card {
+      background: rgba(10, 10, 15, 0.65);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 40, 40, 0.25);
+      border-radius: 28px;
+      box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.5), 0 0 0 0.5px rgba(255, 40, 40, 0.1) inset;
+      transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    }
+
+    .glass-card:hover {
+      border-color: rgba(255, 30, 30, 0.7);
+      box-shadow: 0 25px 40px -12px rgba(255, 0, 0, 0.25), 0 0 12px rgba(255, 0, 0, 0.3);
+      transform: translateY(-4px);
+    }
+
+    /* Neon red accents */
+    .neon-text {
+      text-shadow: 0 0 6px #ff1a1a, 0 0 12px rgba(255, 0, 0, 0.5);
+    }
+
+    .btn-neon {
+      background: linear-gradient(95deg, #aa0000, #ff2a2a);
+      border: none;
+      padding: 12px 28px;
+      border-radius: 40px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: white;
+      transition: 0.2s;
+      box-shadow: 0 0 12px rgba(255, 30, 30, 0.6);
+      cursor: pointer;
+    }
+
+    .btn-outline-red {
+      background: transparent;
+      border: 1.5px solid #ff3333;
+      border-radius: 40px;
+      padding: 12px 28px;
+      font-weight: 600;
+      color: #ff4d4d;
+      transition: all 0.2s;
+      box-shadow: 0 0 6px rgba(255, 50, 50, 0.3);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-outline-red:hover {
+      background: rgba(255, 50, 50, 0.15);
+      box-shadow: 0 0 18px rgba(255, 30, 30, 0.6);
+      border-color: #ff6666;
+      color: white;
+    }
+
+    .btn-neon:hover {
+      transform: scale(1.02);
+      box-shadow: 0 0 22px #ff3a3a;
+    }
+
+    /* Red glow on inputs */
+    .glass-input {
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid #ff2a2a80;
+      border-radius: 24px;
+      padding: 14px 20px;
+      color: white;
+      font-size: 1rem;
+      transition: all 0.2s;
+      outline: none;
+      width: 100%;
+      backdrop-filter: blur(4px);
+    }
+
+    .glass-input:focus {
+      border-color: #ff4d4d;
+      box-shadow: 0 0 15px #ff1a1a;
+    }
+
+    /* custom scroll */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0a0a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #ff2a2a;
+      border-radius: 10px;
+    }
+
+    /* Threat tag */
+    .alert-tag {
+      background: #ff1a1a20;
+      backdrop-filter: blur(6px);
+      border-left: 4px solid #ff2a2a;
+      font-size: 0.7rem;
+      font-weight: bold;
+      padding: 4px 10px;
+      border-radius: 40px;
+      display: inline-block;
+      letter-spacing: 0.5px;
+    }
+
+    /* holographic element */
+    .holographic-glow {
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, rgba(255, 40, 40, 0.2) 0%, rgba(0,0,0,0) 70%);
+      filter: blur(60px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Responsive containers */
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    section {
+      margin-bottom: 100px;
+    }
+
+    h2 {
+      font-size: 2.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      border-left: 5px solid #ff3333;
+      padding-left: 20px;
+      margin-bottom: 40px;
+    }
+
+    /* cards grid */
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 28px;
+    }
+
+    .feature-icon {
+      font-size: 2.4rem;
+      color: #ff4d4d;
+      margin-bottom: 12px;
+    }
+
+    /* News card */
+    .news-card {
+      background: rgba(8, 8, 12, 0.7);
+      backdrop-filter: blur(8px);
+      border-radius: 28px;
+      padding: 1.5rem;
+      border: 1px solid rgba(255, 50, 50, 0.2);
+      transition: 0.25s;
+    }
+
+    /* Admin dashboard inner */
+    .dashboard-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    @media (max-width: 950px) {
+      .dashboard-stats {
+        grid-template-columns: 1fr;
+      }
+      h2 {
+        font-size: 1.9rem;
+      }
+      .grid-cards-community {
+        grid-template-columns: repeat(3, 1fr) !important;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .grid-cards-community {
+        grid-template-columns: repeat(2, 1fr) !important;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .grid-cards-community {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
+    /* floating animation for particles */
+    @keyframes floatGlow {
+      0% { opacity: 0.3; transform: translateY(0px);}
+      100% { opacity: 0.9; transform: translateY(-8px);}
+    }
+
+    .live-badge {
+      background: #ff0000aa;
+      font-size: 0.7rem;
+      border-radius: 30px;
+      padding: 3px 12px;
+      font-weight: bold;
+      animation: pulseRed 1.2s infinite;
+    }
+
+    @keyframes pulseRed {
+      0% { box-shadow: 0 0 0 0 #ff3a3a; opacity: 1; }
+      70% { box-shadow: 0 0 0 6px rgba(255, 50, 50, 0); opacity: 0.8; }
+      100% { box-shadow: 0 0 0 0 rgba(255, 50, 50, 0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particle-canvas"></canvas>
+  <div class="digital-grid"></div>
+  <div class="content">
+    <nav style="padding: 20px 32px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; border-bottom: 1px solid #ff1a1a30; backdrop-filter: blur(10px); position: sticky; top:0; z-index: 99; background: rgba(0,0,0,0.7);">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <i class="fas fa-shield-halos" style="font-size: 2rem; color: #ff2a2a; text-shadow: 0 0 6px red;"></i>
+        <span style="font-weight: 800; font-size: 1.6rem; letter-spacing: -1px;">CSF <span style="color:#ff4d4d;">CyberTeam</span></span>
+      </div>
+      <div style="display: flex; gap: 24px; font-weight: 500;">
+        <a href="#" style="color:white; text-decoration: none;">Dashboard</a>
+        <a href="#threat-feed" style="color:#ff4d4d; text-decoration: none;">Intelligence</a>
+        <a href="#contact-section" style="color:white; text-decoration: none;">Reports</a>
+      </div>
+    </nav>
+
+    <div class="container">
+      <section style="padding-top: 30px; position: relative;">
+        <div class="holographic-glow" style="top: -80px; right: -50px;"></div>
+        <div class="holographic-glow" style="bottom: -50px; left: -30px;"></div>
+        <div class="glass-card" style="padding: 60px 40px; text-align: center; background: rgba(0,0,0,0.5);">
+          <h1 style="font-size: 4rem; font-weight: 800; background: linear-gradient(135deg, #ffffff, #ff4d4d); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: 0 0 10px #ff2a2a80;">Protecting The Digital World</h1>
+          <p style="font-size: 1.2rem; margin: 24px 0 20px; max-width: 700px; margin-left: auto; margin-right: auto; color: #ddd;">Real‑time cyber awareness, tech news & scam intelligence — by ethical defenders.</p>
+          <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;">
+            <button class="btn-neon" onclick="document.getElementById('threat-feed').scrollIntoView();"><i class="fas fa-bolt"></i> Explore Alerts</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="threat-feed">
+        <h2><i class="fas fa-skull-crosswalk" style="margin-right: 12px;"></i> Live Threat Feed <span class="live-badge" style="margin-left: 12px;">ACTIVE</span></h2>
+        <div class="grid-cards">
+          <div class="glass-card" style="padding: 22px;"><div style="display: flex; justify-content: space-between;"><i class="fas fa-university" style="color:#ff5e5e;"></i><span class="alert-tag">⚠️ CRITICAL</span></div><h3 style="margin: 12px 0 8px;">Fake UPI Scam</h3><p>Fraudulent payment links mimicking BHIM/Google Pay. Steal banking credentials.</p><small style="color:#ff8888;">#RealTime</small></div>
+          <div class="glass-card" style="padding: 22px;"><div style="display: flex; justify-content: space-between;"><i class="fas fa-file-code"></i><span class="alert-tag">🔴 MALWARE</span></div><h3 style="margin: 12px 0 8px;">Fake APK Malware</h3><p>Trojanized Android packages disguised as system updates. Data exfiltration active.</p><small style="color:#ff8888;">#NewThreat</small></div>
+          <div class="glass-card" style="padding: 22px;"><div style="display: flex; justify-content: space-between;"><i class="fas fa-fish"></i><span class="alert-tag">🎣 PHISHING</span></div><h3 style="margin: 12px 0 8px;">Phishing Attack</h3><p>Fake Amazon & banking portals targeting EU/Asia. Credential harvesting.</p><small style="color:#ff8888;">#Wave24</small></div>
+          <div class="glass-card" style="padding: 22px;"><div style="display: flex; justify-content: space-between;"><i class="fas fa-wifi"></i><span class="alert-tag">⚠️ DANGER</span></div><h3 style="margin: 12px 0 8px;">Public WiFi Danger</h3><p>Evil twin APs at airports capturing sensitive sessions. Use VPN immediately.</p><small style="color:#ff8888;">#LocationSpoof</small></div>
+        </div>
+      </section>
+
+      <section>
+        <h2><i class="fas fa-microchip"></i> Cyber Arsenal</h2>
+        <div class="grid-cards">
+          <div class="glass-card" style="padding: 28px; text-align: center; cursor: pointer;" onclick="window.open('YOUR_SCAM_WEBSITE_LINK_HERE', '_blank')">
+            <i class="fas fa-exclamation-triangle feature-icon"></i>
+            <h3>Scam Alerts</h3>
+            <p>AI-powered scam database with global radar.</p>
+            <span style="font-size: 0.8rem; color: #ff4d4d; text-decoration: underline; display: block; margin-top: 10px;">Visit Database →</span>
+          </div>
+          <div class="glass-card" style="padding: 28px; text-align: center;"><i class="fas fa-newspaper feature-icon"></i><h3>Cyber News</h3><p>Zero-day reports & breach intel daily.</p></div>
+          <div class="glass-card" style="padding: 28px; text-align: center;"><i class="fas fa-lock feature-icon"></i><h3>Security Tips</h3><p>Actionable guides: 2FA, password hygiene & more.</p></div>
+          <div class="glass-card" style="padding: 28px; text-align: center;"><i class="fas fa-search feature-icon"></i><h3>OSINT Research</h3><p>Open source intel, darkweb monitoring.</p></div>
+          <div class="glass-card" style="padding: 28px; text-align: center;"><i class="fas fa-robot feature-icon"></i><h3>AI Assistant</h3><p>Chatbot analyzer for suspicious links.</p></div>
+          <div class="glass-card" style="padding: 28px; text-align: center; cursor: pointer;" onclick="window.open('https://discord.gg/wz4a8p9j9', '_blank')"><i class="fas fa-users feature-icon"></i><h3>Community</h3><p>Join ethical hackers & digital defenders.</p></div>
+        </div>
+      </section>
+
+      <section>
+        <h2><i class="fas fa-chart-line"></i> Sentinel Dashboard</h2>
+        <div class="dashboard-stats">
+          <div class="glass-card" style="padding: 20px;">
+            <h3><i class="fas fa-chart-simple"></i> Threat Monitoring</h3>
+            <canvas id="threatLineChart" width="400" height="200" style="max-width:100%; height:auto; margin-top: 10px;"></canvas>
+          </div>
+          <div class="glass-card" style="padding: 20px;">
+            <h3><i class="fas fa-chart-pie"></i> User Reports (by type)</h3>
+            <canvas id="reportsPieChart" width="400" height="200" style="max-width:100%; height:auto;"></canvas>
+          </div>
+          <div class="glass-card" style="padding: 20px;">
+            <h3><i class="fas fa-bell"></i> Live Notifications</h3>
+            <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 15px;">
+              <div style="background:#ff1a1a20; border-radius: 16px; padding: 12px;"><i class="fas fa-skull" style="color:#ff6666;"></i> <strong>Critical:</strong> Darknet ransomware sale detected</div>
+              <div style="background:#ff1a1a20; border-radius: 16px; padding: 12px;"><i class="fas fa-bug"></i> <strong>Alert:</strong> New Android SpyAgent variant</div>
+              <div style="background:#ff1a1a20; border-radius: 16px; padding: 12px;"><i class="fas fa-database"></i> <strong>Intel:</strong> 2.3M credentials leaked on forums</div>
+              <div style="background:#ff1a1a20; border-radius: 16px; padding: 12px;"><i class="fas fa-shield-halos"></i> CSF blocked 1.2K malicious domains</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2><i class="fas fa-hacker-news"></i> Cyber News / Hacker Intel</h2>
+        <div class="grid-cards">
+          <div class="news-card"><i class="fas fa-newspaper" style="font-size: 2rem; color:#ff4d4d;"></i><h3 style="margin: 12px 0 6px;">Massive AI Voice Cloning Scams</h3><p>Deepfake calls target global executives. New detection methods deployed.</p><span class="alert-tag">#TechUpdate</span></div>
+          <div class="news-card"><i class="fas fa-laptop-code" style="font-size: 2rem; color:#ff4d4d;"></i><h3 style="margin: 12px 0 6px;">CISA adds 3 Zero-Days to KEV Catalog</h3><p>Critical Chrome & Windows flaws actively exploited.</p><span class="alert-tag">#Urgent</span></div>
+          <div class="news-card"><i class="fas fa-shield-virus" style="font-size: 2rem; color:#ff4d4d;"></i><h3 style="margin: 12px 0 6px;">Ransomware Gangs shift to "RaaS 2.0"</h3><p>Affiliate programs target SMEs; CSF provides decryption tips.</p><span class="alert-tag">#HackerNews</span></div>
+        </div>
+      </section>
+
+      <section>
+        <h2><i class="fab fa-discord"></i> Digital Frontline Community</h2>
+        <div class="grid-cards grid-cards-community" style="grid-template-columns: repeat(3, 1fr);">
+          <div class="glass-card" style="text-align: center; padding: 28px;"><i class="fab fa-telegram" style="font-size: 3rem; color:#ff6666; margin-bottom: 12px;"></i><h3>Telegram</h3><p>Alerts Channel</p><button class="btn-outline-red" style="padding: 6px 20px; margin-top: 12px;" onclick="window.open('https://t.me/csfsecurity', '_blank')">Join</button></div>
+          <div class="glass-card" style="text-align: center; padding: 28px;"><i class="fab fa-instagram" style="font-size: 3rem; color:#ff6666; margin-bottom: 12px;"></i><h3>Instagram</h3><p>Cyber Tips daily</p><button class="btn-outline-red" style="padding: 6px 20px; margin-top: 12px;" onclick="window.open('https://www.instagram.com/csf.security?igsh=MTN3YWpncm05cW44dQ==', '_blank')">Follow</button></div>
+          <div class="glass-card" style="text-align: center; padding: 28px;"><i class="fab fa-discord" style="font-size: 3rem; color:#ff6666; margin-bottom: 12px;"></i><h3>Discord</h3><p>Ethical hackers hub</p><button class="btn-outline-red" style="padding: 6px 20px; margin-top: 12px;" onclick="window.open('https://discord.gg/wz4a8p9j9', '_blank')">Connect</button></div>
+        </div>
+      </section>
+
+      <section id="contact-section">
+        <h2><i class="fas fa-flag"></i> Report a Scam / Contact</h2>
+        <div class="glass-card" style="padding: 40px; max-width: 800px; margin: 0 auto;">
+          <form id="scamReportForm" style="display: flex; flex-direction: column; gap: 24px;" onsubmit="event.preventDefault(); alert('Report submitted securely via CSF Protocol.');">
+            <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+              <input type="text" placeholder="Full Name" class="glass-input" style="flex:1;" required>
+              <input type="email" placeholder="Email Address" class="glass-input" style="flex:1;" required>
+            </div>
+            <input type="text" placeholder="Scam / Incident Type (e.g., UPI, Phishing)" class="glass-input">
+            <textarea rows="4" placeholder="Describe the suspicious activity ..." class="glass-input"></textarea>
+            <button type="submit" class="btn-neon" style="width: fit-content;"><i class="fas fa-shield-alt"></i> Submit Report</button>
+          </form>
+          <p style="font-size: 0.8rem; margin-top: 16px; text-align:center;">🔒 Your report helps protect the digital ecosystem.</p>
+        </div>
+      </section>
+
+      <footer style="margin-top: 50px; margin-bottom: 30px; border-top: 1px solid #ff2a2a50; padding: 40px 0 20px;">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 30px; align-items: center;">
+          <div><span style="font-weight: 800; font-size: 1.8rem;">CSF Security</span><br><span style="color:#aaa;">Cyber Sentinel Force</span></div>
+          <div style="display: flex; gap: 20px; font-size: 1.8rem;">
+            <i class="fab fa-telegram" style="color:#ff4d4d; cursor:pointer;" onclick="window.open('https://t.me/csfsecurity', '_blank')"></i>
+            <i class="fab fa-instagram" style="color:#ff4d4d; cursor:pointer;" onclick="window.open('https://www.instagram.com/csf.security?igsh=MTN3YWpncm05cW44dQ==', '_blank')"></i>
+            <i class="fab fa-discord" style="color:#ff4d4d; cursor:pointer;" onclick="window.open('https://discord.gg/wz4a8p9j9', '_blank')"></i>
+          </div>
+          <div style="font-weight: 400; letter-spacing: 2px;">Protect • Detect • Educate</div>
+        </div>
+        <div style="text-align: center; margin-top: 35px; font-size: 0.8rem; color: #999;">© 2026 CSF Security — Ethical security awareness & real-time threat intelligence.</div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    // Particle network background
+    const canvas = document.getElementById('particle-canvas');
+    let ctx = canvas.getContext('2d');
+    let width, height;
+    let particles = [];
+    const PARTICLE_COUNT = 70;
+    const CONNECTION_DIST = 140;
+    
+    function resizeCanvas() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+    }
+    
+    class Particle {
+      constructor() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.vx = (Math.random() - 0.5) * 0.3;
+        this.vy = (Math.random() - 0.5) * 0.2;
+        this.size = Math.random() * 2.5 + 1;
+        this.alpha = 0.3 + Math.random() * 0.5;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        if (this.x < 0) this.x = width;
+        if (this.x > width) this.x = 0;
+        if (this.y < 0) this.y = height;
+        if (this.y > height) this.y = 0;
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this
